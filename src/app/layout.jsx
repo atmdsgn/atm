@@ -1,8 +1,21 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Adeyemo Taiwo M",
-  description: "Creative Developer Portfolio",
+  metadataBase: new URL("https://atm-self.vercel.app"),
+  title: "Taiwo Adeyemo — Product Designer & Frontend Developer",
+  description: "I'm Taiwo Adeyemo, a Product Designer combining thoughtful UI/UX design with AI-assisted frontend development to create intuitive digital experiences.",
+  openGraph: {
+    title: "Taiwo Adeyemo — Product Designer & Frontend Developer",
+    description: "Thoughtful product design brought to life through functional, responsive web interfaces.",
+    type: "website",
+    images: [{ url: "/buylens-ai.png", alt: "BuyLens AI project interface" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Taiwo Adeyemo — Product Designer & Frontend Developer",
+    description: "Thoughtful product design brought to life through functional, responsive web interfaces.",
+    images: ["/buylens-ai.png"],
+  },
 };
 
 export default function RootLayout({ children }) {

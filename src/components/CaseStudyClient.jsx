@@ -51,7 +51,7 @@ function ContentSection({ section, project }) {
       <p className="eyebrow">{section.label}</p>
       {section.content ? <p className="case-content__copy">{section.content}</p> : null}
       {section.items ? <ul className="case-list">{section.items.map((item) => <li key={item}>{item}</li>)}</ul> : null}
-      {section.media ? <figure className="case-media"><img src={project.image} alt={`${project.name} final interface`} /><figcaption>{project.caption}</figcaption></figure> : null}
+      {section.media ? <figure className="case-media"><img src={project.image} alt={`${project.name} final interface`} loading="lazy" /><figcaption>{project.caption}</figcaption></figure> : null}
     </section>
   );
 }
@@ -79,7 +79,7 @@ export default function CaseStudyClient({ project }) {
         <div className="shell case-header__top"><a className="wordmark" href="/">adeyemo<span>.tm</span></a><a className="case-back" href="/">← Back to index</a></div>
         <div className="shell case-header__intro"><p className="eyebrow">{project.id} / {project.category}</p><h1>{project.name}</h1><p>{project.description}</p><div className="case-header__actions"><ExternalLink href={project.designUrl}>View design</ExternalLink><ExternalLink href={project.liveUrl}>View live</ExternalLink><ExternalLink href={project.githubUrl}>GitHub</ExternalLink></div></div>
       </header>
-      <div className="shell case-hero-media"><figure className="case-media"><img src={project.image} alt={`${project.name} project screenshot`} /><figcaption>{project.caption}</figcaption></figure></div>
+      <div className="shell case-hero-media"><figure className="case-media"><img src={project.image} alt={`${project.name} project screenshot`} fetchPriority="high" /><figcaption>{project.caption}</figcaption></figure></div>
       <div className="shell case-mobile-facts"><details><summary>Project facts <span>＋</span></summary><Facts project={project} sections={sections} activeSection={activeSection} /></details></div>
       <div className="shell case-layout">
         <aside className="case-sidebar"><Facts project={project} sections={sections} activeSection={activeSection} /></aside>

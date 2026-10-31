@@ -5,7 +5,7 @@ export const featuredProjects = [
     name: "BuyLens AI",
     category: "Product design + development",
     description:
-      "An AI-powered purchase decision tool that helps people assess price, value, risk, and the questions worth asking before they buy.",
+      "An AI-powered purchase decision assistant that helps shoppers evaluate unfamiliar products and sellers before making a payment.",
     contribution: "Both",
     projectType: "Self-initiated concept",
     image: "/buylens-ai.png",
@@ -37,7 +37,7 @@ export const featuredProjects = [
     name: "CampusKobo",
     category: "Mobile product design",
     description:
-      "A personal finance app concept that helps university students track expenses, manage budgets, and keep savings goals visible.",
+      "A personal finance app concept designed to help university students track expenses, manage budgets and work towards their savings goals.",
     contribution: "Design",
     projectType: "Self-initiated concept",
     image: "/campus-kobo.png.png",
@@ -64,9 +64,9 @@ export const featuredProjects = [
     id: "03",
     slug: "fleer",
     name: "Fleer",
-    category: "Frontend development",
+    category: "Frontend Development",
     description:
-      "A fleet intelligence dashboard for tracking vehicles, anomalies, route activity, and operational costs in real time.",
+      "A fleet intelligence platform designed to help businesses monitor vehicle activity, identify operational irregularities and understand fleet performance.",
     contribution: "Build",
     projectType: "Live build",
     image: "/fleer.png",
@@ -98,7 +98,7 @@ export const featuredProjects = [
     name: "Optopcakes & Tools",
     category: "E-commerce design + development",
     description:
-      "An online bakery experience designed to make browsing, choosing, and ordering small chops feel simple and inviting.",
+      "An online bakery shopping experience designed to make browsing products and placing orders simple and convenient.",
     contribution: "Both",
     projectType: "Live build",
     image: "/optopcakes.png",
@@ -132,6 +132,8 @@ export const additionalWork = [
     image: "/nexcity.png",
     url: "https://nex-city-reality-dashboard.vercel.app/",
     designUrl: "https://www.behance.net/gallery/236814175/NextCity-Realty-Dashboard",
+    relatedUrl: "https://nextcity-realestate.onrender.com",
+    relatedLabel: "Landing page",
   },
   {
     name: "Kanour Digital Systems",
@@ -161,18 +163,18 @@ export const additionalWork = [
 ];
 
 export const processSteps = [
-  { number: "01", title: "Frame", description: "Align on the problem, audience, constraints, and the decision the work needs to support." },
-  { number: "02", title: "Structure", description: "Map the content, flows, and component logic before polishing the surface." },
-  { number: "03", title: "Design", description: "Shape the interface with clear hierarchy, useful states, and a system that can scale." },
-  { number: "04", title: "Build", description: "Translate the design into responsive, accessible frontend with careful interaction details." },
-  { number: "05", title: "Refine", description: "Test the edges, remove friction, and keep the final handoff grounded in the original goal." },
+  { number: "01", title: "Understand", description: "Understand the project, its goals, audience and requirements before jumping into solutions." },
+  { number: "02", title: "Structure", description: "Define the information architecture, user journeys and interface structure." },
+  { number: "03", title: "Design", description: "Explore layouts, create wireframes and develop polished, responsive interface designs." },
+  { number: "04", title: "Build", description: "Where required, translate designs into functional web interfaces using modern frontend tools and AI-assisted workflows." },
+  { number: "05", title: "Refine", description: "Test responsiveness, review interactions, resolve issues and refine the final experience." },
 ];
 
 export const tools = [
-  { title: "Product Design", items: ["Figma", "User flows", "Wireframes", "Design systems"] },
-  { title: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS"] },
-  { title: "Backend & Workflow", items: ["Supabase", "Firebase", "GitHub", "Vercel"] },
-  { title: "Visual Design", items: ["Typography", "Responsive UI", "Prototyping", "Motion basics"] },
+  { title: "Product Design", items: ["Figma", "Wireframing", "Prototyping", "User flows", "UI design", "Responsive design", "Design systems", "Developer handoff"] },
+  { title: "Frontend", items: ["HTML5", "CSS3", "JavaScript", "TypeScript", "React", "Next.js", "Tailwind CSS", "Framer Motion"] },
+  { title: "Backend & Workflow Tools", items: ["Supabase", "Firebase", "GitHub"] },
+  { title: "Visual Design", items: ["Adobe Photoshop", "Graphic design", "Visual communication"] },
 ];
 
 export const projectFacts = [
@@ -185,7 +187,6 @@ export const projectFacts = [
 export const navItems = [
   { label: "Work", href: "#work" },
   { label: "Services", href: "#services" },
-  { label: "Process", href: "#process" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
