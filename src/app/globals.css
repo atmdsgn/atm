@@ -220,7 +220,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.045em; line-height: 1.04; }
 .footer-wordmark { height: 165px; overflow: hidden; margin-top: 26px; color: var(--white); font-size: clamp(110px, 18vw, 260px); font-weight: 600; letter-spacing: -0.1em; line-height: 0.82; white-space: nowrap; }
 
 .reveal { opacity: 1; transform: none; }
-.js .reveal { opacity: 0; transform: translateY(10px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.js .reveal { opacity: 0; transform: translateY(10px); transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease); }
 .js .reveal.is-visible { opacity: 1; transform: translateY(0); }
 
 @media (max-width: 960px) {
