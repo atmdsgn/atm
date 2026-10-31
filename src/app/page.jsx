@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { send } from "@emailjs/browser";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import {
   additionalWork,
   featuredProjects,
@@ -24,7 +25,7 @@ const lensToService = { Both: "Design + Development", Design: "Product Design / 
 function SectionHeader({ index, label, intro, dark = false }) {
   return (
     <div className={`section-header ${dark ? "section-header--dark" : ""}`}>
-      <div className="section-rule" />
+      <div className="section-rule reveal-rule" />
       <div className="section-header__row">
         <p className="eyebrow">{index} / {label}</p>
         {intro ? <p className="section-header__intro">{intro}</p> : null}
@@ -87,9 +88,82 @@ function Reveal({ children, className = "" }) {
   return <div className={`reveal ${className}`}>{children}</div>;
 }
 
+function MagneticButton({ href, children, className = "" }) {
+  const reduced = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 300, damping: 30, mass: 0.8 });
+  const springY = useSpring(y, { stiffness: 300, damping: 30, mass: 0.8 });
+  const move = (event) => {
+    if (reduced || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    x.set(((event.clientX - rect.left) / rect.width - 0.5) * 12);
+    y.set(((event.clientY - rect.top) / rect.height - 0.5) * 12);
+  };
+  return <motion.a className={`magnetic-button ${className}`} href={href} style={{ x: springX, y: springY }} onPointerMove={move} onPointerLeave={() => { x.set(0); y.set(0); }}>{children}</motion.a>;
+}
+
+function TiltGroup({ children, className = "", ...props }) {
+  const reduced = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useSpring(useTransform(y, [-1, 1], [2.5, -2.5]), { stiffness: 300, damping: 30, mass: 0.8 });
+  const rotateY = useSpring(useTransform(x, [-1, 1], [-2.5, 2.5]), { stiffness: 300, damping: 30, mass: 0.8 });
+  const move = (event) => {
+    if (reduced || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    x.set((event.clientX - rect.left) / rect.width * 2 - 1);
+    y.set((event.clientY - rect.top) / rect.height * 2 - 1);
+  };
+  return <motion.div {...props} className={`tilt-group ${className}`} style={{ rotateX, rotateY }} onPointerMove={move} onPointerLeave={() => { x.set(0); y.set(0); }}>{children}</motion.div>;
+}
+
+function SpotlightCard({ children, className = "" }) {
+  const reduced = useReducedMotion();
+  const node = useRef(null);
+  const pointer = useRef({ x: 0, y: 0 });
+  const frame = useRef(null);
+  const move = (event) => {
+    if (reduced || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    pointer.current = { x: event.clientX, y: event.clientY };
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      if (node.current) {
+        const rect = node.current.getBoundingClientRect();
+        node.current.style.setProperty("--mx", `${pointer.current.x - rect.left}px`);
+        node.current.style.setProperty("--my", `${pointer.current.y - rect.top}px`);
+      }
+      frame.current = null;
+    });
+  };
+  useEffect(() => () => { if (frame.current) cancelAnimationFrame(frame.current); }, []);
+  return <motion.div ref={node} className={`spotlight-card ${className}`} onPointerMove={move}>{children}</motion.div>;
+}
+
+function ScrollProgressLine() {
+  const line = useRef(null);
+  useEffect(() => {
+    let frame;
+    const update = () => {
+      if (line.current) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        line.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+      }
+      frame = null;
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); };
+  }, []);
+  return <div className="scroll-progress-line" ref={line} aria-hidden="true" />;
+}
+
 function Header() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#work");
+  const [scrolled, setScrolled] = useState(false);
+  const navRef = useRef(null);
 
   useEffect(() => {
     const sections = ["work", "services", "about", "contact"].map((id) => document.getElementById(id)).filter(Boolean);
@@ -98,15 +172,39 @@ function Header() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const links = navRef.current?.querySelectorAll("a");
+    links?.[0]?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Tab" || !links?.length) return;
+      const first = links[0];
+      const last = links[links.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   return (
-    <header className="site-header">
+    <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
+      <ScrollProgressLine />
       <div className="shell site-header__inner">
         <a className="wordmark" href="#top" aria-label="Adeyemo Taiwo home">adeyemo<span>.tm</span></a>
-        <nav className={`site-nav ${open ? "site-nav--open" : ""}`} id="primary-navigation" aria-label="Primary navigation">
-          {navItems.map((item) => <a className={active === item.href ? "is-active" : ""} key={item.href} href={item.href} onClick={() => { setOpen(false); setActive(item.href); }}>{item.label}</a>)}
+        <nav ref={navRef} className={`site-nav ${open ? "site-nav--open" : ""}`} id="primary-navigation" aria-label="Primary navigation">
+          {navItems.map((item) => <a className={active === item.href ? "is-active" : ""} key={item.href} href={item.href} onClick={() => { setOpen(false); setActive(item.href); }}>{active === item.href ? <motion.span className="nav-active-pill" layoutId="nav-active-pill" aria-hidden="true" /> : null}<span className="nav-label">{item.label}</span></a>)}
         </nav>
         <div className="header-status"><span className="status-dot" aria-hidden="true" /> Available for projects</div>
-        <a className="header-cta" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+        <MagneticButton className="header-cta" href="#contact">Let’s talk <span aria-hidden="true">↗</span></MagneticButton>
         <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen((current) => !current)}>
           <span className="sr-only">Toggle navigation</span><span /><span />
         </button>
@@ -122,16 +220,16 @@ function Hero({ lens, setLens }) {
         <div className="hero__copy">
           <Reveal>
             <p className="eyebrow hero__eyebrow">Product designer · frontend builder</p>
-            <h1>I design digital products<br />and bring them <em>to life.</em></h1>
+            <h1><span className="hero-line"><span>I design digital products</span></span><span className="hero-line hero-line--secondary"><span>and bring them <em>to life.</em></span></span></h1>
             <p className="hero__lead">I&apos;m Taiwo, a Product Designer with the ability to turn thoughtful designs into functional, responsive web experiences.<br /><br />I work across product design, UI/UX and AI-assisted frontend development to help startups and businesses build better digital products.</p>
             <div className="hero__actions">
-              <a className="button button--dark" href="#work">View my work <span aria-hidden="true">↘</span></a>
-              <a className="button button--quiet" href="#contact">Let&apos;s work together <span aria-hidden="true">↗</span></a>
+              <MagneticButton className="button button--dark" href="#work">View my work <span aria-hidden="true">↘</span></MagneticButton>
+              <MagneticButton className="button button--quiet" href="#contact">Let&apos;s work together <span aria-hidden="true">↗</span></MagneticButton>
             </div>
             <div className="hero__meta"><span className="status-dot" aria-hidden="true" /><span>Available for freelance projects</span><span className="hero__meta-divider" aria-hidden="true" /><span>Nigeria · Working remotely worldwide</span></div>
           </Reveal>
         </div>
-        <div className="hero-bento" aria-label="Selected project snapshots">
+        <TiltGroup className="hero-bento" aria-label="Selected project snapshots">
           <Reveal className="hero-tile hero-tile--a">
             <a className="hero-tile__media" href="#work"><img src="/buylens-ai.png" alt="BuyLens AI project interface" /></a>
             <div className="hero-tile__caption"><span>01</span><span>BuyLens AI / Product Design + Development</span></div>
@@ -144,13 +242,13 @@ function Hero({ lens, setLens }) {
             <div className="hero-tile hero-tile--c"><span className="status-dot" aria-hidden="true" /><p className="eyebrow">Currently</p><p>Available for freelance projects.</p></div>
             <div className="hero-tile hero-tile--d"><p className="eyebrow">Stack</p><div className="stack-list"><span>Figma</span><span>React</span><span>Next.js</span><span>Tailwind</span></div></div>
           </Reveal>
-        </div>
+        </TiltGroup>
       </div>
       <div className="shell lens-wrap">
         <div className="lens-control" role="group" aria-label="Filter projects by contribution">
-          {Object.keys(lensCopy).map((option) => <button key={option} className={lens === option ? "is-selected" : ""} type="button" aria-pressed={lens === option} onClick={() => setLens(option)}>{option}</button>)}
+          {Object.keys(lensCopy).map((option) => <button key={option} className={lens === option ? "is-selected" : ""} type="button" aria-pressed={lens === option} onClick={() => setLens(option)}>{lens === option ? <motion.span className="lens-active-pill" layoutId="lens-active-pill" aria-hidden="true" /> : null}<span>{option}</span></button>)}
         </div>
-        <p className="lens-caption"><span>Lens /</span> {lensCopy[lens]}</p>
+        <p key={lens} className="lens-caption"><span>Lens /</span> {lensCopy[lens]}</p>
       </div>
     </section>
   );
@@ -159,10 +257,10 @@ function Hero({ lens, setLens }) {
 function FeaturedProject({ project, lens, variant }) {
   const dimmed = lens !== "Both" && project.contribution !== lens;
   return (
-    <Reveal className={`project-card project-card--${variant} ${dimmed ? "is-dimmed" : ""}`}>
-      <div className="project-card__media"><a href={`/work/${project.slug}`} aria-label={`Read the ${project.name} case study`}><img src={project.image} alt={`${project.name} project screenshot`} loading="lazy" /></a><span className="project-card__media-label">{project.projectType}</span></div>
+    <SpotlightCard className={`reveal project-card project-card--${variant} ${dimmed ? "is-dimmed" : "is-match"}`}>
+      <div className="project-card__media"><a href={`/work/${project.slug}`} aria-label={`Read the ${project.name} case study`}><img src={project.image} alt={`${project.name} project screenshot`} loading="lazy" />{variant === "feature" ? <span className="project-card__media-secondary" aria-hidden="true"><img src={project.image} alt="" loading="lazy" /></span> : null}</a><span className="project-card__media-label">{project.projectType}</span></div>
       <ProjectMeta project={project} compact={variant === "campus" || variant === "fleer"} />
-    </Reveal>
+    </SpotlightCard>
   );
 }
 
@@ -198,11 +296,24 @@ function ServicesSection({ service, setService }) {
 
 function ProcessSection() {
   const [active, setActive] = useState(0);
+  const rail = useRef(null);
+  useEffect(() => {
+    const update = () => {
+      if (!rail.current) return;
+      const rect = rail.current.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.68 - rect.top) / Math.max(rect.height, 1)));
+      rail.current.style.setProperty("--process-progress", `${progress * 100}%`);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, []);
   return (
     <section className="section section-gray" id="process"><div className="shell">
       <SectionHeader index="03" label="My process" intro="A clear process helps me make thoughtful decisions, communicate effectively and deliver better digital experiences." />
       <div className="section-intro"><h2>From idea to implementation.</h2></div>
-      <div className="process-rail">{processSteps.map((step, index) => <article key={step.number} className={`process-step ${active === index ? "is-active" : ""}`} onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)}><button type="button" aria-expanded={active === index} onClick={() => setActive(index)}><span className="process-step__number">{step.number}</span><span className="process-step__title">{step.title}</span></button><p>{step.description}</p></article>)}</div>
+      <div className="process-rail" ref={rail}><span className="process-progress" aria-hidden="true" />{processSteps.map((step, index) => <article key={step.number} className={`process-step ${active === index ? "is-active" : ""}`} onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)}><button type="button" aria-expanded={active === index} onClick={() => setActive(index)}><span className="process-step__number">{step.number}</span><span className="process-step__title">{step.title}</span></button><p>{step.description}</p></article>)}</div>
     </div></section>
   );
 }
@@ -213,7 +324,7 @@ function ToolsSection() {
 
 function FactsSection() {
   return (
-    <section className="section section-gray" id="facts"><div className="shell"><SectionHeader index="Ledger" label="Project facts" intro="Thoughtful work, built with intention." /><div className="facts-table" role="table" aria-label="Project facts"><div className="facts-row facts-row--head" role="row"><span>Project</span><span>Type</span><span>Designed</span><span>Built</span><span>Links</span></div>{projectFacts.map((fact) => { const project = featuredProjects.find((item) => item.name === fact.name); return <div className="facts-row" role="row" key={fact.name}><strong>{fact.name}</strong><span>{fact.type}</span><span>{fact.designed}</span><span>{fact.built}</span><span className="facts-links">{fact.links.includes("design") ? <LinkArrow href={project?.designUrl} external subtle>Design</LinkArrow> : null}{fact.links.includes("live") ? <LinkArrow href={project?.liveUrl} external subtle>Live</LinkArrow> : null}{fact.links.includes("github") ? <LinkArrow href={project?.githubUrl} external subtle>GitHub</LinkArrow> : null}</span></div>; })}</div></div></section>
+    <section className="section section-gray" id="facts"><div className="shell"><SectionHeader index="Ledger" label="Project facts" intro="Thoughtful work, built with intention." /><div className="facts-table" role="table" aria-label="Project facts"><div className="facts-row facts-row--head" role="row"><span>Project</span><span>Type</span><span>Designed</span><span>Built</span><span>Links</span></div>{projectFacts.map((fact) => { const project = featuredProjects.find((item) => item.name === fact.name); const factType = fact.type.toLowerCase().includes("concept") ? "concept" : "live"; return <div className="facts-row" role="row" key={fact.name}><strong>{fact.name}</strong><span className={`fact-type fact-type--${factType}`}>{fact.type}</span><span>{fact.designed}</span><span>{fact.built}</span><span className="facts-links">{fact.links.includes("design") ? <LinkArrow href={project?.designUrl} external subtle>Design</LinkArrow> : null}{fact.links.includes("live") ? <LinkArrow href={project?.liveUrl} external subtle>Live</LinkArrow> : null}{fact.links.includes("github") ? <LinkArrow href={project?.githubUrl} external subtle>GitHub</LinkArrow> : null}</span></div>; })}</div></div></section>
   );
 }
 
@@ -228,6 +339,13 @@ function AdditionalWork() {
 function ContactSectionV2({ service, setService }) {
   const [status, setStatus] = useState({ type: "idle", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = () => {
+    navigator.clipboard?.writeText("adeyemotaiwo.m@gmail.com");
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -270,7 +388,7 @@ export default function Home() {
 
   useEffect(() => {
     document.documentElement.classList.add("js");
-    const items = document.querySelectorAll(".reveal");
+    const items = document.querySelectorAll(".reveal, .reveal-rule");
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); } }), { threshold: 0.12 });
     items.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
