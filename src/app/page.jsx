@@ -12,6 +12,8 @@ import {
   tools,
 } from "../data/portfolio";
 
+const Motion = motion;
+
 const lensCopy = {
   Both: "Showing projects where I led the interface design and the frontend build.",
   Design: "Showing projects where I led the interface design.",
@@ -100,7 +102,7 @@ function MagneticButton({ href, children, className = "" }) {
     x.set(((event.clientX - rect.left) / rect.width - 0.5) * 12);
     y.set(((event.clientY - rect.top) / rect.height - 0.5) * 12);
   };
-  return <motion.a className={`magnetic-button ${className}`} href={href} style={{ x: springX, y: springY }} onPointerMove={move} onPointerLeave={() => { x.set(0); y.set(0); }}>{children}</motion.a>;
+  return <Motion.a className={`magnetic-button ${className}`} href={href} style={{ x: springX, y: springY }} onPointerMove={move} onPointerLeave={() => { x.set(0); y.set(0); }}>{children}</Motion.a>;
 }
 
 function TiltGroup({ children, className = "", ...props }) {
@@ -115,7 +117,7 @@ function TiltGroup({ children, className = "", ...props }) {
     x.set((event.clientX - rect.left) / rect.width * 2 - 1);
     y.set((event.clientY - rect.top) / rect.height * 2 - 1);
   };
-  return <motion.div {...props} className={`tilt-group ${className}`} style={{ rotateX, rotateY }} onPointerMove={move} onPointerLeave={() => { x.set(0); y.set(0); }}>{children}</motion.div>;
+  return <Motion.div {...props} className={`tilt-group ${className}`} style={{ rotateX, rotateY }} onPointerMove={move} onPointerLeave={() => { x.set(0); y.set(0); }}>{children}</Motion.div>;
 }
 
 function SpotlightCard({ children, className = "" }) {
@@ -137,7 +139,7 @@ function SpotlightCard({ children, className = "" }) {
     });
   };
   useEffect(() => () => { if (frame.current) cancelAnimationFrame(frame.current); }, []);
-  return <motion.div ref={node} className={`spotlight-card ${className}`} onPointerMove={move}>{children}</motion.div>;
+  return <Motion.div ref={node} className={`spotlight-card ${className}`} onPointerMove={move}>{children}</Motion.div>;
 }
 
 function ScrollProgressLine() {
@@ -201,7 +203,7 @@ function Header() {
       <div className="shell site-header__inner">
         <a className="wordmark" href="#top" aria-label="Adeyemo Taiwo home">adeyemo<span>.tm</span></a>
         <nav ref={navRef} className={`site-nav ${open ? "site-nav--open" : ""}`} id="primary-navigation" aria-label="Primary navigation">
-          {navItems.map((item) => <a className={active === item.href ? "is-active" : ""} key={item.href} href={item.href} onClick={() => { setOpen(false); setActive(item.href); }}>{active === item.href ? <motion.span className="nav-active-pill" layoutId="nav-active-pill" aria-hidden="true" /> : null}<span className="nav-label">{item.label}</span></a>)}
+          {navItems.map((item) => <a className={active === item.href ? "is-active" : ""} key={item.href} href={item.href} onClick={() => { setOpen(false); setActive(item.href); }}>{active === item.href ? <Motion.span className="nav-active-pill" layoutId="nav-active-pill" aria-hidden="true" /> : null}<span className="nav-label">{item.label}</span></a>)}
         </nav>
         <div className="header-status"><span className="status-dot" aria-hidden="true" /> Available for projects</div>
         <MagneticButton className="header-cta" href="#contact">Let’s talk <span aria-hidden="true">↗</span></MagneticButton>
@@ -246,7 +248,7 @@ function Hero({ lens, setLens }) {
       </div>
       <div className="shell lens-wrap">
         <div className="lens-control" role="group" aria-label="Filter projects by contribution">
-          {Object.keys(lensCopy).map((option) => <button key={option} className={lens === option ? "is-selected" : ""} type="button" aria-pressed={lens === option} onClick={() => setLens(option)}>{lens === option ? <motion.span className="lens-active-pill" layoutId="lens-active-pill" aria-hidden="true" /> : null}<span>{option}</span></button>)}
+          {Object.keys(lensCopy).map((option) => <button key={option} className={lens === option ? "is-selected" : ""} type="button" aria-pressed={lens === option} onClick={() => setLens(option)}>{lens === option ? <Motion.span className="lens-active-pill" layoutId="lens-active-pill" aria-hidden="true" /> : null}<span>{option}</span></button>)}
         </div>
         <p key={lens} className="lens-caption"><span>Lens /</span> {lensCopy[lens]}</p>
       </div>
@@ -339,13 +341,6 @@ function AdditionalWork() {
 function ContactSectionV2({ service, setService }) {
   const [status, setStatus] = useState({ type: "idle", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const copyEmail = () => {
-    navigator.clipboard?.writeText("adeyemotaiwo.m@gmail.com");
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
