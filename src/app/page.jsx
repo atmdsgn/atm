@@ -374,7 +374,7 @@ function ContactSectionV2({ service, setService }) {
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="shell site-footer__tagline">Designing thoughtful digital experiences and bringing them to life.</div><div className="shell site-footer__top"><span>© {new Date().getFullYear()} Taiwo Adeyemo. All rights reserved.</span><nav aria-label="Footer navigation">{navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav><div className="site-footer__socials"><a href="https://github.com/adeyemo-taiwo-m" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.behance.net/adeyemotaiwom" target="_blank" rel="noreferrer">Behance</a><a href="https://www.linkedin.com/in/adeyemo-taiwo" target="_blank" rel="noreferrer">LinkedIn</a></div></div><div className="shell footer-wordmark" aria-hidden="true">adeyemo<span>.tm</span></div></footer>;
+  return <footer className="site-footer"><div className="shell site-footer__tagline">Designing thoughtful digital experiences and bringing them to life.</div><div className="shell site-footer__top"><span>© {new Date().getFullYear()} Taiwo Adeyemo. All rights reserved.</span><nav aria-label="Footer navigation">{navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav><div className="site-footer__socials"><a href="https://github.com/atmdsgn" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.behance.net/adeyemotaiwom" target="_blank" rel="noreferrer">Behance</a><a href="https://www.linkedin.com/in/adeyemo-taiwo" target="_blank" rel="noreferrer">LinkedIn</a></div></div><div className="shell footer-wordmark" aria-hidden="true">adeyemo<span>.tm</span></div></footer>;
 }
 
 export default function Home() {

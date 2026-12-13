@@ -91,7 +91,7 @@ export default function Header() {
                 variant="secondarySmall"
                 className="!p-2"
                 onClick={() =>
-                  window.open("https://github.com/adeyemo-taiwo-m", "_blank")
+                  window.open("https://github.com/atmdsgn", "_blank")
                 }
               >
                 <FaGithub className="text-xl" />
@@ -179,7 +179,7 @@ export default function Header() {
                     variant="secondarySmall"
                     className="w-full justify-start"
                     onClick={() =>
-                      window.open("https://github.com/adeyemo-taiwo-m", "_blank")
+                      window.open("https://github.com/atmdsgn", "_blank")
                     }
                   >
                     <FaGithub /> GitHub

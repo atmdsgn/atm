@@ -8,7 +8,7 @@ const socialLinks = [
     href: "https://www.linkedin.com/in/adeyemo-taiwo-m-035425284/",
     icon: <FaLinkedin size={28} />,
   },
-  { href: "https://github.com/adeyemo-taiwo-m", icon: <FaGithub size={28} /> },
+  { href: "https://github.com/atmdsgn", icon: <FaGithub size={28} /> },
   {
     href: "https://www.behance.net/adeyemotaiwom",
     icon: <FaBehance size={28} />,

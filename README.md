@@ -63,7 +63,7 @@ This project is a high-performance, responsive portfolio website built with mode
 1.  **Clone the repository:**
 
     ```bash
-    git clone https://github.com/adeyemo-taiwo-m/atm.git
+    git clone https://github.com/atmdsgn/atm.git
     cd atm
     ```
 
@@ -100,7 +100,7 @@ I'm always open to discussing new projects, creative ideas, or opportunities to 
 
 - **Email:** [adeyemotaiwo.m@gmail.com](mailto:adeyemotaiwo.m@gmail.com)
 - **LinkedIn:** [linkedin.com/in/adeyemo-taiwo](https://linkedin.com/in/adeyemo-taiwo)
-- **GitHub:** [github.com/adeyemo-taiwo-m](https://github.com/adeyemo-taiwo-m)
+- **GitHub:** [github.com/atmdsgn](https://github.com/atmdsgn)
 
 ---
 

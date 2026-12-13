@@ -73,7 +73,7 @@ export const featuredProjects = [
     tech: ["Next.js", "React", "Tailwind CSS", "PWA"],
     designUrl: "",
     liveUrl: "https://fleer.vercel.app",
-    githubUrl: "https://github.com/adeyemo-taiwo-m/Fleer.git",
+    githubUrl: "https://github.com/atmdsgn/Fleer.git",
     caption: "A fleet operations dashboard showing live status, map activity, and operational signals.",
     role: "Frontend developer",
     scope: "Frontend implementation, responsive UI, product interaction",
@@ -158,7 +158,7 @@ export const additionalWork = [
     type: "Frontend build / API integration",
     image: "/weather.jpg",
     url: "https://weather-app-fm30-eta.vercel.app/",
-    githubUrl: "https://github.com/adeyemo-taiwo-m/weather-app-fm30-hackaton.git",
+    githubUrl: "https://github.com/atmdsgn/weather-app-fm30-hackaton.git",
   },
 ];
 
